@@ -1,0 +1,278 @@
+% Compile twice with pdfLaTeX. Public research note.
+\documentclass[a4paper,11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[left=26mm,right=26mm,top=27mm,bottom=26mm,headheight=15pt,headsep=10mm]{geometry}
+\usepackage{xcolor,fancyhdr}
+\definecolor{ink}{HTML}{132D46}
+\definecolor{accent}{HTML}{11675F}
+\definecolor{muted}{HTML}{415567}
+\usepackage[colorlinks=true,linkcolor=accent,citecolor=accent,urlcolor=accent,
+pdftitle={A six-party obstruction to threshold and house monotonicity in randomized apportionment},
+pdfauthor={Jaewoo Lee},pdfsubject={Research note. Version 0.1.0.}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{ink} RANDOMIZED APPORTIONMENT}
+\fancyhead[R]{\small\sffamily\color{muted} Jaewoo Lee\quad 27 December 2026}
+\fancyfoot[L]{\small\sffamily\color{muted} F-C07\enspace/\enspace v0.1.0}
+\fancyfoot[R]{\small\sffamily\color{ink}\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\setlength{\parindent}{1.15em}
+\setlength{\parskip}{3pt}
+\setlength{\emergencystretch}{1.2em}
+\newcounter{partno}
+\newcommand{\secname}[1]{\par\addvspace{11pt}\refstepcounter{partno}%
+\noindent{\large\bfseries\color{ink}\thepartno\quad #1}\par\nobreak\smallskip\noindent\ignorespaces}
+\newcommand{\lead}[1]{\par\smallskip\noindent\textbf{\color{ink}#1.}\enspace}
+\newcommand{\E}{\mathbb E}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\TM}{\mathrm{TM}_3}
+\newcommand{\HG}{\mathrm{G}}
+\newcommand{\sumuj}{\sum_{U,j}}
+\newcommand{\Prb}{\mathbb P}
+\newtheorem{thm}{Theorem}
+\newtheorem{prop}{Proposition}
+\linespread{1.055}\selectfont
+\raggedbottom
+\begin{document}
+\noindent{\fontsize{18.3}{23}\selectfont\bfseries\color{ink}%
+A six-party obstruction to threshold and\\
+house monotonicity in randomized apportionment\par}
+\vspace{11pt}
+\begingroup\small
+\noindent\textbf{\color{accent}Abstract.}\enspace
+Aziz, Mackenzie and Suzuki prove that, for eight or more parties, no randomized
+apportionment rule can satisfy quota, ex-ante proportionality, threshold monotonicity
+and ex-post house monotonicity. We extend the impossibility to six and seven parties.
+At a fixed house size, it suffices to test coalitions of three parties. Across house
+sizes, it suffices to compare the tail probabilities of seat totals for pairs and
+their complements. The proof uses fourteen inputs. Under quota and exact expectations
+alone, a weighted sum of thirteen signed probability drops is at least $82/800$.
+A Lean formalization accompanies the proof.
+\par\endgroup
+\secname{The question and the comparison}
+Quota and an exact mean determine each party's probability of rounding up. For a coalition, the chance of reaching a given seat count also
+depends on \emph{which parties round up together}. Can these joint probabilities
+respect both gains in vote share and increases in the size of the house?
+
+With quota and ex-ante proportionality in force, each requirement is attainable
+separately. Cumulative rounding gives ex-post house monotonicity \cite{gpp}.
+Sampford apportionment satisfies threshold monotonicity \cite{amsv,amsex}.
+Correa et al.\ \cite[Appendix A]{correa} rule out house monotonicity for
+full-support quota rules and for several specific methods. A general rule may
+assign probability zero to some feasible allocations.
+
+Aziz, Mackenzie and Suzuki ask about joint compatibility in \cite[\S6]{amsv}.
+Their extended manuscript \cite[Theorem 3]{amsex} answers the question negatively. Its proof for $n\ge8$
+uses houses of sizes 4 and 8. It transfers votes to a third party, bounds the
+remaining pair's seat total in the larger house, and uses the bound in the smaller
+house. We use the same transfer argument. Here both members of a pair may win a seat
+with \emph{positive} probability. We bound six such probabilities
+and compare their sum with the expected number of seats held by three small parties.
+
+\begin{center}\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lll@{}}
+\toprule
+Feature of the proof & Aziz et al.\ \cite[\S6]{amsex} & This note\\
+\midrule
+Number of parties & $n\ge8$ & $n\ge6$\\
+House sizes used & $4,8$ & $400,401,409,410$\\
+Fixed-house coalitions tested & Triples and quadruples & Triples\\
+Means used & At size 4 & At all four sizes\\
+\bottomrule
+\end{tabular*}
+\end{center}
+\noindent The coupling in \cite{amsex} is used to bound the totals of pairs and of
+four small parties. Those steps can also be read as tail comparisons for the
+particular groups involved. Here the only cross-house test beyond pairs concerns
+the complement of a pair. Both proofs allow the rule to depend on party labels.
+
+The smaller party count thus comes at a cost in house size. We make no
+claim that six is minimal. This note does not address the cases of four and five parties. Our example uses zero votes. The extension to strictly positive votes
+in \cite[Remark 6.5]{amsex} applies for $n\ge8$.
+\newpage
+\secname{Rules and the two comparisons}
+Let $N$ be the set of $n$ parties. For a vote vector $v\in\mathbb R_{\ge0}^N$
+with $V=\sum_i v_i>0$ and a positive integer house size $h$, put
+$q_i(v,h)=hv_i/V$. A rule gives a law on vectors $X$ of nonnegative integer
+seats with $\sum_i X_i=h$. At each input we require
+\[
+  \underbrace{X_i\in\{\lfloor q_i\rfloor,\lceil q_i\rceil\}
+      \ \text{almost surely}}_{\text{quota (Q)}}\,,\qquad
+  \underbrace{\E X_i=q_i}_{\text{ex-ante proportionality (EP)}}\quad(i\in N).
+\]
+Write $X_T=\sum_{i\in T} X_i$ and $p(v,h,T,k)=\Prb_{v,h}(X_T\ge k)$.
+All thresholds $k$ below are nonnegative integers.
+
+\lead{Fixed house ($\TM$)}
+For every three-element set $T$, suppose that $q_i(w,h)\ge q_i(v,h)$ for
+$i\in T$ and $q_i(w,h)\le q_i(v,h)$ for $i\notin T$. Require
+\[
+                p(v,h,T,k)\le p(w,h,T,k).
+\]
+This restricts threshold monotonicity \cite[Definition 3.4]{amsex} to triples.
+Ties are allowed on either side. The comparison concerns one coalition at a time.
+
+\lead{Fixed votes ($\HG$)}
+For $h<h'$ and $T$ equal to any pair or its complement in $N$, require
+\[
+                p(v,h,T,k)\le p(v,h',T,k).
+\]
+A coupling of each pair of adjacent house sizes under which no party loses a seat
+implies this condition. Indeed, every coalition total is then nondecreasing almost
+surely in each comparison, and the tail inequalities chain. The ex-post path
+requirement of \cite[Definition 6.1]{amsex} supplies these couplings.
+
+\begin{thm}\label{t:main}
+For each $n\ge6$, no rule on the stated domain satisfies Q, EP, $\TM$ and $\HG$.
+Consequently no such rule satisfies Q, EP, unrestricted threshold monotonicity
+and ex-post house monotonicity.
+\end{thm}
+
+\secname{Fourteen inputs}
+Label six parties $A,B,C,D,E,F$. Set $L=\{A,B,C\}$, $S=N\setminus\{D,E\}$ and
+\[
+  v=(1,1,1,399,359,39),\qquad V=800.
+\]
+For each pair $U\subset L$ and each $j\in\{D,E\}$, let $z$ be the unique party
+in $L\setminus U$. Transfer its one vote to $j$, giving $w_{Uj}=v-e_z+e_j$,
+where $e_i$ is a coordinate vector. Write $T_{Uj}=U\cup\{j\}$ and set
+\[
+ (t_D,h_D)=(202,410),\qquad (t_E,h_E)=(182,409).
+\]
+Use $v$ at sizes 400 and 401, and each $w_{Uj}$ at sizes 400 and $h_j$.
+The same law is used whenever an input recurs. No symmetry of the rule or joint
+draw across vote vectors is assumed.
+
+\lead{An example of the transfer}
+Take $U=\{A,B\}$ and $j=D$. The new votes are $(1,1,0,400,359,39)$.
+At size 400, $D$ now receives exactly 200 seats. Consequently $A,B,D$ can reach
+202 seats only if $A$ and $B$ both round up. We can now test $A,B$ alone
+when the house increases to 410.
+\newpage
+\secname{Proof of the obstruction}
+\lead{The base allocation}
+At $(v,400)$ the quotas are
+$(0.5,0.5,0.5,199.5,179.5,19.5)$.
+Exactly three parties round up. Put $Y=X_L$ and define events
+\[
+     R=\{X_S\ge22\},\qquad B_{Uj}=\{X_{T_{Uj}}\ge t_j\}.
+\]
+Here $R$ means that $D$ and $E$ both round down. Each $B_{Uj}$ means that
+the three members of $T_{Uj}$ round up. Pointwise,
+\begin{equation}\label{eq:cover}
+              Y\le 1+2\ind_R+\sumuj\ind_{B_{Uj}} .
+\end{equation}
+Indeed, $Y\le1$ needs no further term. If $Y=3$, then $R$ occurs. If $Y=2$,
+the third party rounded up is either $F$, which gives $R$, or one of $D,E$,
+which gives the corresponding $B_{Uj}$. By EP, $\E Y=3/2$.
+
+\lead{One comparison on a complement}
+Apply $\HG$ to $S$ at threshold 22.
+At $(v,401)$ the event becomes $X_D+X_E\le379$, since the total is now 401.
+The quotas of $D,E$ are $200-1/800$ and $180-41/800$.
+Thus $380-X_D-X_E$ is nonnegative and at least one on this event. Hence
+\begin{equation}\label{eq:comp}
+      \Prb_{v,400}(R)\le p(v,401,S,22)
+       \le \E_{v,401}(380-X_D-X_E)=42/800 .
+\end{equation}
+
+\lead{Six transfers}
+Fix $U,j$ and abbreviate $w=w_{Uj}$, $T=T_{Uj}$.
+Only $j$ gains votes and only the outsider $z$ loses votes. At $(w,400)$
+the quota of $j$ is the integer $t_j-2$. Using $\TM$, Q and $\HG$ in that order gives
+\begin{equation}\label{eq:arms}
+ \Prb_{v,400}(B_{Uj})\le p(w,400,T,t_j)
+       =p(w,400,U,2)\le p(w,h_j,U,2).
+\end{equation}
+At the last input the table gives the three quotas and a pointwise upper
+bound $b_j$ for $\ind_{\{X_U\ge2\}}$. The last column uses EP.
+
+\begin{center}\small
+\renewcommand{\arraystretch}{1.27}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}ccccccl@{}}
+\toprule
+$j$ & $h_j$ & $q_D$ & $q_E$ & $q_F$ & $b_j$ & $\E b_j$\\
+\midrule
+$D$ & 410 & $205$ & $184-\frac{10}{800}$ & $20-\frac{10}{800}$
+ & $409-X_D-X_E-X_F$ & $20/800$\\
+$E$ & 409 & $204-\frac{9}{800}$ & $184+\frac{40}{800}$ & $20-\frac{49}{800}$
+ & $224-X_D-X_F$ & $58/800$\\
+\bottomrule
+\end{tabular*}
+\end{center}
+Both bounds are nonnegative by upper quota. Suppose $X_U\ge2$. In the first
+row, $X_D+X_E+X_F\le408$. In the second row $X_E\ge184$ by lower quota,
+so $X_D+X_F\le409-2-184=223$. Thus each bound is at least one on the event.
+
+\lead{Contradiction}
+There are three choices of $U$ for each $j$. Combining
+\eqref{eq:cover}--\eqref{eq:arms} with the table yields
+\[
+ \frac32=\E Y\le 1+2\frac{42}{800}+3\frac{20+58}{800}
+       =\frac{559}{400}<\frac32 .
+\]
+For $n>6$, append zero-vote parties throughout. They receive zero seats by Q
+and stay outside every tested triple. Include them in $S=N\setminus\{D,E\}$.
+All comparisons and bounds persist, proving Theorem~\ref{t:main}.\hfill$\square$
+\newpage
+\secname{How much must a comparison fail?}
+On the fourteen six-party inputs keep Q and EP and drop both monotonicity
+requirements. Write each signed drop as the earlier probability minus the later
+one in the indicated comparison. For each $U,j$ take $w=w_{Uj}$ and $T=T_{Uj}$.
+\begin{align*}
+  d_0 &= p(v,400,S,22)-p(v,401,S,22),\\
+  d^{\,v}_{Uj} &= p(v,400,T,t_j)-p(w,400,T,t_j),\\
+  d^{\,h}_{Uj} &= p(w,400,U,2)-p(w,h_j,U,2).
+\end{align*}
+\begin{prop}\label{p:gap}
+Every choice of laws with the specified totals, Q and EP satisfies
+\[
+  2d_0+\sumuj\bigl(d^{\,v}_{Uj}+d^{\,h}_{Uj}\bigr)\ \ge\ \frac{82}{800}.
+\]
+\end{prop}
+\begin{proof}
+The upper bound on $\Prb_{v,400}(R)$ is now $42/800+d_0$. The equality in
+\eqref{eq:arms} still holds, so $\Prb_{v,400}(B_{Uj})\le
+\E_{w,h_j} b_j+d^{\,v}_{Uj}+d^{\,h}_{Uj}$. Insert these bounds in
+the expectation of \eqref{eq:cover} and subtract $559/400$ from $3/2$.
+\end{proof}
+\noindent In particular, at least one of the thirteen probabilities must drop by
+at least $41/5600$, since the weights sum to 14. Only the specified comparisons enter this bound.
+
+\secname{Verification and provenance}
+The accompanying Lean 4.19.0 project uses finite lotteries with real weights.
+This entails no support restriction, since each fixed house has only finitely
+many allocations. Theorems \texttt{F07.triples\_G} and \texttt{F07.triples\_HM}
+cover Theorem~\ref{t:main} and its adjacent-coupling consequence.
+\texttt{F07.Six.weighted\_gap} proves the inequality in Proposition~\ref{p:gap}.
+The argument from an infinite monotone path to adjacent laws is elementary and
+external to this finite-law formalization.
+
+\lead{Use of AI}
+Jaewoo Lee selected the problem and directed the investigation and
+review. OpenAI's ChatGPT developed the example, proof, Lean code and manuscript.
+Anthropic's Claude separately analyzed the supplied inputs and reviewed an earlier
+proof. The extended manuscript \cite{amsex} was identified in a subsequent
+literature check. This draft awaits human mathematical review.
+
+\begingroup\small
+\renewcommand{\refname}{\large\color{ink}References}
+\begin{thebibliography}{4}
+\setlength{\itemsep}{3pt}
+\bibitem{amsv} H. Aziz, S. Mackenzie and M. Suzuki.
+\emph{Sampford Apportionment Satisfies Threshold Monotonicity}.
+\href{https://arxiv.org/abs/2609.27956v1}{arXiv:2609.27956v1} (2026).
+\bibitem{amsex} H. Aziz, S. Mackenzie and M. Suzuki.
+\emph{Sampford Apportionment Satisfies Threshold Monotonicity}.
+\href{https://cgi.cse.unsw.edu.au/~haziz/Sampford-journal.pdf}{Extended manuscript,
+26 pages}, \S6, Theorem 3 and Remarks 6.4--6.5. Accessed 21 December 2026.
+\bibitem{correa} J. Correa, P. G\"olz, U. Schmidt-Kraepelin, J. Tucker-Foltz and
+V. Verdugo. \emph{Monotone Randomized Apportionment}.
+\href{https://arxiv.org/abs/2405.03687}{arXiv:2405.03687} (2024).
+\bibitem{gpp} P. G\"olz, D. Peters and A. D. Procaccia.
+\emph{In This Apportionment Lottery, the House Always Wins}.
+\href{https://arxiv.org/abs/2202.11061}{arXiv:2202.11061} (2022).
+\end{thebibliography}
+\endgroup
+\end{document}

@@ -1,0 +1,10 @@
+Complement bound 21/400
+Pair [0, 1] recipient D bound 1/40
+Pair [0, 1] recipient E bound 29/400
+Pair [0, 2] recipient D bound 1/40
+Pair [0, 2] recipient E bound 29/400
+Pair [1, 2] recipient D bound 1/40
+Pair [1, 2] recipient E bound 29/400
+Inputs 14 quota allocations 113
+Required 3/2 upper 559/400 gap 41/400 mean signed drop 41/5600
+POINTWISE_CHECKS_PASSED
