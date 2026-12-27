@@ -1,0 +1,11 @@
+name = "f07"
+version = "0.1.0"
+defaultTargets = ["F07"]
+
+[[lean_lib]]
+name = "F07"
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "v4.19.0"
